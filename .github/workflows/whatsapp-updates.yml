@@ -1,0 +1,47 @@
+name: Team WhatsApp automatic updates
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - schedule-data.json
+      - league-data.json
+      - week-16.html
+      - games.html
+      - table-duty.html
+      - messages.html
+      - team-data.json
+      - stats.html
+      - attendance.html
+      - birthdays.html
+      - dress-code.html
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: team-whatsapp-updates
+  cancel-in-progress: false
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Read site revision history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Detect updates and conditionally notify on WhatsApp
+        env:
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          GITHUB_BEFORE: ${{ github.event.before }}
+          GITHUB_SHA: ${{ github.sha }}
+          WA_NOTIFICATIONS_ENABLED: ${{ vars.WA_NOTIFICATIONS_ENABLED }}
+          WA_OPT_IN_CONFIRMED: ${{ vars.WA_OPT_IN_CONFIRMED }}
+          WA_CLOUD_ACCESS_TOKEN: ${{ secrets.WA_CLOUD_ACCESS_TOKEN }}
+          WA_PHONE_NUMBER_ID: ${{ secrets.WA_PHONE_NUMBER_ID }}
+          WA_RECIPIENTS_JSON: ${{ secrets.WA_RECIPIENTS_JSON }}
+          WA_TEMPLATE_NAME: ${{ vars.WA_TEMPLATE_NAME }}
+          WA_GRAPH_VERSION: ${{ vars.WA_GRAPH_VERSION }}
+        run: python3 scripts/whatsapp_updates.py
