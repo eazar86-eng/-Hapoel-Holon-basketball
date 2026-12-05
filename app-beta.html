@@ -193,7 +193,7 @@ function renderSchedule(filter='all'){
   });
   if(!ev.length){scheduleList.innerHTML='<div class="card privacy">אין פעילויות להצגה במסנן הזה.</div>';return}
   const groups={};ev.forEach(e=>(groups[e.date]??=[]).push(e));
-  scheduleList.innerHTML=Object.entries(groups).map(([date,items])=>'<div class="dayhead">'+heDate(date)+'<span>'+date.split('-').reverse().join('/')+'</span></div>'+items.map(e=>'<div class="card row '+(e.type.includes('משחק')?'gamecard':'')+'"><div class="time">'+e.start+'</div><div><strong>'+e.type+'</strong><span>'+e.end+' · '+e.place+(e.note?'<br><b>'+e.note+'</b>':'')+'</span></div></div>').join('')).join('');
+  scheduleList.innerHTML=Object.entries(groups).map(([date,items])=>'<div class="dayhead">'+heDate(date)+'<span>'+date.split('-').reverse().join('/')+'</span></div>'+items.map(e=>'<div class="card row '+(e.type.includes('משחק')?'gamecard':'')+'"><div class="time">'+e.start+'</div><div><strong>'+e.type+'</strong><span>'+(e.end?e.end+' · ':'')+e.place+(e.note?'<br><b>'+e.note+'</b>':'')+'</span></div></div>').join('')).join('');
 }
 function renderCalendar(){
   if(!state.schedule)return;
@@ -329,7 +329,7 @@ async function boot(){
     ]);
     const e=nextEvent();
     homeEvent.textContent=e?e.type:'אין פעילות קרובה';
-    homeEventMeta.textContent=e?heDate(e.date)+' · '+e.start+'–'+e.end+' · '+e.place+(e.note?' · '+e.note:''):'הלו״ז הבא יופיע אוטומטית';
+    homeEventMeta.textContent=e?heDate(e.date)+' · '+e.start+(e.end?'–'+e.end:'')+' · '+e.place+(e.note?' · '+e.note:''):'הלו״ז הבא יופיע אוטומטית';
     weekKpi.textContent=state.schedule.week;
     const ours=state.league.table.find(x=>x.team===state.league.teamName)||{};
     gamesKpi.textContent=ours.gp||0; pointsKpi.textContent=ours.pts||0;
